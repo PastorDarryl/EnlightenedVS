@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enlightened Virtual School (EVS)</title>
+    <!-- Google Fonts: Inter & Playfair Display for academic elegance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        academy: {
+                            50: '#f0f5ff',
+                            100: '#e0e7ff',
+                            900: '#0f172a', // Deep slate primary
+                            amber: '#d97706', // Gold accents
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-nav {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .edit-border {
+            border: 2px dashed #f59e0b !important;
+            position: relative;
+        }
+        .edit-border::after {
+            content: "EDITABLE";
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            background: #f59e0b;
+            color: #000;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 4px;
+            z-index: 30;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans selection:bg-amber-500 selection:text-slate-950 overflow-x-hidden">
+
+    <!-- Custom Toast Notification System -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3"></div>
+
+    <!-- Top Bar with live customizable announcements and Edit Mode Toggle -->
+    <div class="bg-gradient-to-r from-amber-600 to-amber-500 text-slate-950 px-4 py-2 text-sm font-semibold flex justify-between items-center relative z-40 shadow-md">
+        <div class="flex items-center gap-2 overflow-hidden whitespace-nowrap">
+            <span class="animate-pulse flex h-2 w-2 rounded-full bg-slate-950"></span>
+            <span id="announcement-text" class="truncate">Enrollment is now open for the 2026 Academic Year! Virtual classes begin soon.</span>
+        </div>
+        <div class="flex items-center gap-4 shrink-0">
+            <button onclick="toggleEditMode()" id="edit-mode-btn" class="bg-slate-950 text-amber-400 hover:text-white hover:bg-slate-800 transition px-3 py-1 rounded-full text-xs flex items-center gap-1 font-bold border border-amber-400 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <span id="edit-btn-text">Enable Edit Mode</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-30 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-3 group focus:outline-none">
+                <div class="bg-gradient-to-br from-amber-400 to-amber-600 p-2.5 rounded-xl shadow-lg shadow-amber-500/10 group-hover:scale-105 transition duration-300">
+                    <!-- Elegant torch/light icon (Enlightened) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A5 5 0 0 0 8 8c0 1 .3 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                </div>
+                <div>
+                    <span class="block text-xl font-extrabold tracking-wider text-white font-serif group-hover:text-amber-400 transition">ENLIGHTENED</span>
+                    <span class="block text-xs uppercase tracking-[0.2em] text-amber-500 font-semibold">Virtual School</span>
+                </div>
+            </a>
+
+            <!-- Desktop Menu -->
+            <nav class="hidden lg:flex items-center gap-8">
+                <a href="#about" class="text-slate-300 hover:text-amber-400 font-medium transition text-sm">About</a>
+                <a href="#departments" class="text-slate-300 hover:text-amber-400 font-medium transition text-sm">Departments</a>
+                <a href="#founder" class="text-slate-300 hover:text-amber-400 font-medium transition text-sm">Founder's Vision</a>
+                <a href="#staff" class="text-slate-300 hover:text-amber-400 font-medium transition text-sm">Our Staff</a>
+                <a href="#contact" class="text-slate-300 hover:text-amber-400 font-medium transition text-sm">Contact Us</a>
+                <a id="nav-whatsapp-btn" href="https://wa.me/263789889098?text=Hello%20Enlightened%20Virtual%20School%2C%20I'm%20inquiring%20about%20your%20classes." target="_blank" class="bg-green-600 hover:bg-green-500 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition shadow-lg shadow-green-500/20 flex items-center gap-2">
+                    <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.456 5.705 1.457h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413"/></svg>
+                    WhatsApp Chatbot
+                </a>
+            </nav>
+
+            <!-- Mobile menu button -->
+            <button onclick="toggleMobileMenu()" class="lg:hidden text-slate-300 hover:text-white focus:outline-none focus:text-white">
+                <svg id="menu-icon-hamburger" class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                <svg id="menu-icon-close" class="h-6 w-6 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-slate-950/95 border-b border-slate-800 transition duration-300 px-4 py-6 space-y-4">
+            <a href="#about" onclick="toggleMobileMenu()" class="block text-slate-300 hover:text-amber-400 font-semibold text-lg transition">About</a>
+            <a href="#departments" onclick="toggleMobileMenu()" class="block text-slate-300 hover:text-amber-400 font-semibold text-lg transition">Departments</a>
+            <a href="#founder" onclick="toggleMobileMenu()" class="block text-slate-300 hover:text-amber-400 font-semibold text-lg transition">Founder's Vision</a>
+            <a href="#staff" onclick="toggleMobileMenu()" class="block text-slate-300 hover:text-amber-400 font-semibold text-lg transition">Our Staff</a>
+            <a href="#contact" onclick="toggleMobileMenu()" class="block text-slate-300 hover:text-amber-400 font-semibold text-lg transition">Contact Us</a>
+            <div class="pt-4 border-t border-slate-800">
+                <a id="mob-whatsapp-btn" href="https://wa.me/263789889098?text=Hello%20Enlightened%20Virtual%20School%2C%20I'm%20inquiring%20about%20your%20classes." target="_blank" class="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-4 rounded-xl transition text-center flex items-center justify-center gap-2">
+                    <svg class="h-5 w-5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.456 5.705 1.457h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413"/></svg>
+                    WhatsApp Chatbot
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <main class="relative bg-slate-950 overflow-hidden">
+        <!-- Visual effects background Grid & Circles -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <div class="absolute top-0 left-0 right-0 h-[500px] bg-gradient-to-b from-amber-500 to-transparent filter blur-3xl rounded-full"></div>
+            <div class="absolute -top-40 -left-40 w-96 h-96 bg-blue-600 rounded-full filter blur-3xl"></div>
+            <div class="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:4rem_4rem]"></div>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24 md:pt-28 md:pb-36 flex flex-col items-center text-center">
+            <!-- Dynamic Badges -->
+            <div class="inline-flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-full px-4 py-1.5 text-xs text-amber-400 font-semibold uppercase tracking-wider mb-8 shadow-inner hover:border-amber-500/30 transition cursor-default">
+                <span>⚡ Premium Quality Digital Education</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
+            </div>
+
+            <!-- Editable Main Hero Heading & Subtitle -->
+            <div id="hero-editable-container" class="max-w-4xl transition duration-200">
+                <h1 id="hero-title" class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white tracking-tight leading-none font-serif mb-6">
+                    Shaping Minds & <br class="hidden sm:inline">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-600">Empowering Futures</span>
+                </h1>
+                <p id="hero-subtitle" class="text-lg sm:text-xl text-slate-300 font-normal leading-relaxed max-w-2xl mx-auto mb-10">
+                    Welcome to Enlightened Virtual School. We deliver highly interactive and tailored global education across diverse streams including Engineering, Law, Commercials, Medical and Science & Technology.
+                </p>
+                <div id="hero-edit-controls" class="hidden mb-6 justify-center">
+                    <button onclick="openHeroEditor()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-md">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" /></svg>
+                        Edit Hero Copy
+                    </button>
+                </div>
+            </div>
+
+            <!-- Call To Actions -->
+            <div class="flex flex-col sm:flex-row items-center gap-4 w-full justify-center">
+                <a href="#departments" class="w-full sm:w-auto px-8 py-4 bg-gradient-to-br from-amber-500 to-amber-600 text-slate-950 font-extrabold rounded-2xl transition hover:from-amber-400 hover:to-amber-500 hover:scale-102 hover:shadow-xl hover:shadow-amber-500/20 text-center tracking-wide shadow-md">
+                    Explore Departments
+                </a>
+                <a id="hero-whatsapp-btn" href="https://wa.me/263789889098?text=Hello%20Enlightened%20Virtual%20School%2C%20I'm%20interested%20in%20enrolling%20and%20need%20more%20details." target="_blank" class="w-full sm:w-auto px-8 py-4 bg-slate-900 border border-slate-800 text-white font-bold rounded-2xl transition hover:bg-slate-800 hover:border-slate-700 text-center flex items-center justify-center gap-3">
+                    <svg class="h-5 w-5 text-green-500 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.456 5.705 1.457h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413"/></svg>
+                    Chat With Assistant
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- About / Why Enlightened Section -->
+    <section id="about" class="py-20 bg-slate-900 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <span class="text-amber-500 text-xs font-bold uppercase tracking-widest block mb-2">Modern Pedagogy</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-white font-serif mb-6">Revolutionary Virtual Learning Tailored To You</h2>
+                    <p class="text-slate-300 leading-relaxed mb-6">
+                        Enlightened Virtual School transforms the boundaries of traditional classrooms. We utilize custom interactive dashboards, specialized expert-led streams, and instant connectivity through modern bots to deliver unmatched flexible learning.
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-3">
+                            <span class="p-1.5 bg-amber-500/10 text-amber-500 rounded-lg mt-1">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                            </span>
+                            <div>
+                                <h4 class="text-white font-semibold">Specialized Professional Streams</h4>
+                                <p class="text-sm text-slate-400">Unique curricula covering Law, Engineering, Medical, Commercial, and Social studies.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="p-1.5 bg-amber-500/10 text-amber-500 rounded-lg mt-1">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                            </span>
+                            <div>
+                                <h4 class="text-white font-semibold">Direct WhatsApp Assistant Integration</h4>
+                                <p class="text-sm text-slate-400">Instantly query timetables, request assignments, or speak to administrative staff directly.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="p-1.5 bg-amber-500/10 text-amber-500 rounded-lg mt-1">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                            </span>
+                            <div>
+                                <h4 class="text-white font-semibold">Expert Faculty Oversight</h4>
+                                <p class="text-sm text-slate-400">Administered under strict chemical engineering, finance modeling, and research methodologies guidelines.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Statistics Cards Grid -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-gradient-to-br from-slate-950 to-slate-900 border border-slate-800 p-8 rounded-3xl text-center hover:border-amber-500/30 transition duration-300">
+                        <span class="block text-4xl sm:text-5xl font-black text-amber-500 mb-2">99%</span>
+                        <span class="block text-xs uppercase text-slate-400 font-bold tracking-wider">Pass Rate</span>
+                    </div>
+                    <div class="bg-gradient-to-br from-slate-950 to-slate-900 border border-slate-800 p-8 rounded-3xl text-center hover:border-amber-500/30 transition duration-300">
+                        <span class="block text-4xl sm:text-5xl font-black text-amber-500 mb-2">8+</span>
+                        <span class="block text-xs uppercase text-slate-400 font-bold tracking-wider">Academic Disciplines</span>
+                    </div>
+                    <div class="bg-gradient-to-br from-slate-950 to-slate-900 border border-slate-800 p-8 rounded-3xl text-center hover:border-amber-500/30 transition duration-300">
+                        <span class="block text-4xl sm:text-5xl font-black text-amber-500 mb-2">24/7</span>
+                        <span class="block text-xs uppercase text-slate-400 font-bold tracking-wider">LMS Learning Portal</span>
+                    </div>
+                    <div class="bg-gradient-to-br from-slate-950 to-slate-900 border border-slate-800 p-8 rounded-3xl text-center hover:border-amber-500/30 transition duration-300">
+                        <span class="block text-4xl sm:text-5xl font-black text-amber-500 mb-2">1:1</span>
+                        <span class="block text-xs uppercase text-slate-400 font-bold tracking-wider">Mentorship Sessions</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Departments & Course Explorer Section -->
+    <section id="departments" class="py-20 bg-slate-950 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+                <div>
+                    <span class="text-amber-500 text-xs font-bold uppercase tracking-widest block mb-2">Academics & Specializations</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-white font-serif">Explore Our Academic Fields</h2>
+                </div>
+                <!-- CMS Controls for Course Additions -->
+                <div id="course-admin-controls" class="hidden mt-4 md:mt-0">
+                    <button onclick="openAddCourseModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-3 rounded-2xl text-sm flex items-center gap-2 shadow-lg transition duration-200">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                        Add New Course
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Buttons Container -->
+            <div class="flex overflow-x-auto pb-4 gap-2 scrollbar-hide mb-8 border-b border-slate-800" id="departments-tab-container">
+                <!-- Departments Tab list generated dynamically via JS to accommodate edits -->
+            </div>
+
+            <!-- Department Info Card -->
+            <div id="active-dept-info" class="bg-gradient-to-r from-slate-900 to-slate-900 border border-slate-800 p-6 sm:p-8 rounded-3xl mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <h3 id="active-dept-title" class="text-2xl font-bold text-white font-serif mb-2">Academics</h3>
+                    <p id="active-dept-desc" class="text-slate-300 max-w-3xl text-sm leading-relaxed">Rigorous foundations in international high school standards, pre-university preparation and research-led critical inquiry.</p>
+                </div>
+                <!-- Mini visual badge inside dept info -->
+                <div class="shrink-0 bg-amber-500/10 border border-amber-500/20 text-amber-400 px-4 py-2 rounded-2xl text-xs font-bold uppercase tracking-wider text-center" id="active-dept-count-badge">
+                    2 Courses Listed
+                </div>
+            </div>
+
+            <!-- Course Listing Grid -->
+            <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Course Cards injected dynamically via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Founder & Board Executive Bio Section -->
+    <section id="founder" class="py-20 bg-slate-900 border-t border-slate-800 relative">
+        <div class="absolute inset-0 opacity-5 pointer-events-none">
+            <div class="absolute bottom-10 right-10 w-80 h-80 bg-amber-500 rounded-full filter blur-3xl"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Left Visual Image/Avatar Placeholder -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                    <div class="relative w-64 h-64 sm:w-80 sm:h-80 rounded-3xl overflow-hidden shadow-2xl border-4 border-amber-500/20 bg-slate-800 flex items-center justify-center">
+                        <!-- Simulated professional portrait placeholder or actual vector representing educational excellence -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 to-transparent z-10"></div>
+                        <span class="text-slate-600 absolute text-8xl font-serif select-none pointer-events-none">🎓</span>
+                        
+                        <!-- Premium abstract lines on avatar -->
+                        <div class="absolute inset-0 bg-slate-950/20 flex flex-col justify-end p-6 z-20 text-center">
+                            <span class="text-amber-500 text-xs font-bold uppercase tracking-wider mb-1">Founder & Executive Chancellor</span>
+                            <span class="text-white text-lg font-serif font-bold">Mr. Darryl Tinotenda Hungwe</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Interactive Edit Profile Trigger when Admin is ON -->
+                    <div id="founder-edit-trigger" class="hidden mt-4">
+                        <button onclick="openFounderEditor()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs flex items-center gap-1 shadow-md">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" /></svg>
+                            Edit Bio & Qualifications
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Academic Credentials & Vision -->
+                <div class="lg:col-span-7" id="founder-text-container">
+                    <span class="text-amber-500 text-xs font-bold uppercase tracking-widest block mb-2">Leadership Message</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-white font-serif mb-4">Letter From the Founder</h2>
+                    
+                    <div class="prose prose-invert text-slate-300 mb-6">
+                        <p id="founder-quote-text">
+                            "Enlightened Virtual School was built to break geographic hurdles. Our objective is to instill highly advanced analytical capabilities, robust leadership structures, and technical competence within students using premier digital learning models."
+                        </p>
+                    </div>
+
+                    <!-- Qualifications Block -->
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl">
+                        <h4 class="text-amber-500 font-bold uppercase tracking-wider text-xs mb-3">Professional & Academic Portfolio</h4>
+                        <div class="flex flex-col gap-2.5" id="founder-credentials-list">
+                            <!-- Injected Dynamically via state -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Staff Management Section -->
+    <section id="staff" class="py-20 bg-slate-950 relative border-t border-slate-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+                <div>
+                    <span class="text-amber-500 text-xs font-bold uppercase tracking-widest block mb-2">Global Faculty</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-white font-serif">Meet Our Elite Educators</h2>
+                </div>
+                <!-- CMS Controls for Staff Addition -->
+                <div id="staff-admin-controls" class="hidden mt-4 md:mt-0">
+                    <button onclick="openAddStaffModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-3 rounded-2xl text-sm flex items-center gap-2 shadow-lg transition duration-200">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                        Add Faculty Member
+                    </button>
+                </div>
+            </div>
+
+            <!-- Staff Grid -->
+            <div id="staff-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Injected via state JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Information & Map Representation Section -->
+    <section id="contact" class="py-20 bg-slate-900 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
+                
+                <!-- Left Details Grid -->
+                <div class="lg:col-span-5 flex flex-col justify-between" id="contact-details-container">
+                    <div>
+                        <span class="text-amber-500 text-xs font-bold uppercase tracking-widest block mb-2">Admissions & Inquiries</span>
+                        <h2 class="text-3xl md:text-4xl font-extrabold text-white font-serif mb-6">Let's Discuss Your Education</h2>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-8">
+                            We operate on flexible digital schedules. You are welcome to visit our administrative offices or speak with our virtual assistants available across popular channels.
+                        </p>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- Editable Phone Details -->
+                        <div class="flex items-start gap-4">
+                            <div class="bg-amber-500/10 text-amber-500 p-3 rounded-xl mt-1 shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h2.28a1 1 0 01.94.725l.548 2.2a1 1 0 00-.961 1.41L7.5 9.5a10.003 10.003 0 005 5l1.66-1.66a1 1 0 011.41-.96l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                            </div>
+                            <div>
+                                <h4 class="text-xs uppercase text-amber-500 font-bold tracking-widest mb-1">Direct Call Info</h4>
+                                <div id="phone-display" class="text-slate-200 text-sm font-semibold flex flex-col gap-1">
+                                    <span>0787281072</span>
+                                    <span>0782228772</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Editable Email -->
+                        <div class="flex items-start gap-4">
+                            <div class="bg-amber-500/10 text-amber-500 p-3 rounded-xl mt-1 shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            </div>
+                            <div>
+                                <h4 class="text-xs uppercase text-amber-500 font-bold tracking-widest mb-1">Email Coordinates</h4>
+                                <a id="email-display" href="mailto:enlightenedvirtualschool@gmail.com" class="text-slate-200 text-sm font-semibold hover:text-amber-400 transition">enlightenedvirtualschool@gmail.com</a>
+                            </div>
+                        </div>
+
+                        <!-- Editable Physical Address -->
+                        <div class="flex items-start gap-4">
+                            <div class="bg-amber-500/10 text-amber-500 p-3 rounded-xl mt-1 shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            </div>
+                            <div>
+                                <h4 class="text-xs uppercase text-amber-500 font-bold tracking-widest mb-1">HQ Campus Physical Location</h4>
+                                <p id="address-display" class="text-slate-200 text-sm font-semibold">46 Kwame Nkrumah Avenue, Harare, Second Floor</p>
+                            </div>
+                        </div>
+
+                        <!-- WhatsApp Integration Block -->
+                        <div class="bg-gradient-to-r from-green-950/40 to-emerald-950/40 border border-green-500/20 p-5 rounded-2xl flex items-center gap-4 mt-6">
+                            <div class="bg-green-600 text-white p-3 rounded-2xl shrink-0">
+                                <svg class="h-6 w-6 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.456 5.705 1.457h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413"/></svg>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-bold text-sm">Direct Assistant Connected</h4>
+                                <p class="text-xs text-green-400 mb-2">Operational Chatbot Number: +263 78 988 9098</p>
+                                <a id="card-whatsapp-btn" href="https://wa.me/263789889098?text=Hello%20Enlightened%20Virtual%20School%2C%20I'd%20love%20to%20receive%20the%20curriculum%20information." target="_blank" class="text-green-400 hover:text-green-300 transition text-xs font-bold underline flex items-center gap-1">
+                                    Launch Virtual Chatbot Now →
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Edit Contact Details when Admin is ON -->
+                    <div id="contact-edit-trigger" class="hidden mt-6">
+                        <button onclick="openContactEditor()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1 shadow-md">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" /></svg>
+                            Edit Contact Particulars
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Contact / Application Form -->
+                <div class="lg:col-span-7 bg-slate-950 p-6 sm:p-10 rounded-3xl border border-slate-800 flex flex-col justify-between shadow-2xl relative">
+                    <div>
+                        <h3 class="text-2xl font-bold text-white font-serif mb-2">Direct Application Form</h3>
+                        <p class="text-xs text-slate-400 mb-6">Fill in details. Submissions will be summarized and redirected for validation.</p>
+                        
+                        <form id="admission-form" class="space-y-4" onsubmit="handleFormSubmission(event)">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Full Name</label>
+                                    <input required type="text" id="form-name" placeholder="John Doe" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-slate-200 text-sm focus:outline-none focus:border-amber-500 transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Email Address</label>
+                                    <input required type="email" id="form-email" placeholder="johndoe@gmail.com" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-slate-200 text-sm focus:outline-none focus:border-amber-500 transition">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Phone Number</label>
+                                    <input required type="tel" id="form-phone" placeholder="+263 7..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-slate-200 text-sm focus:outline-none focus:border-amber-500 transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Intended Department</label>
+                                    <select id="form-dept" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-slate-200 text-sm focus:outline-none focus:border-amber-500 transition">
+                                        <!-- Injected dynamically via JS to match editable departments -->
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Additional message / questions</label>
+                                <textarea id="form-msg" rows="3" placeholder="I would like to apply for chemistry and need schedules..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-slate-200 text-sm focus:outline-none focus:border-amber-500 transition"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-4 rounded-xl text-sm uppercase tracking-wider transition shadow-lg shadow-amber-500/10">
+                                Send Admission Inquiry
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="bg-slate-950 py-12 border-t border-slate-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center sm:text-left">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-6 border-b border-slate-800 pb-8 mb-8">
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-500 p-2 rounded-xl">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A5 5 0 0 0 8 8c0 1 .3 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                    </div>
+                    <div>
+                        <span class="block text-md font-bold text-white font-serif">ENLIGHTENED VIRTUAL SCHOOL</span>
+                        <span class="block text-[10px] tracking-wider text-amber-500 uppercase">Shaping Minds, Empowering Futures</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="resetToDefaultData()" class="bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-400 hover:text-white text-xs px-3 py-1.5 rounded-lg transition">
+                        Reset Default Data
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <span>© 2026 Enlightened Virtual School. All rights reserved.</span>
+                <span class="flex gap-4">
+                    <a href="#about" class="hover:underline">About</a>
+                    <a href="#departments" class="hover:underline">Departments</a>
+                    <a href="#founder" class="hover:underline">Founder</a>
+                    <a href="#contact" class="hover:underline">Contact</a>
+                </span>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- Modal: Hero Editor -->
+    <div id="hero-editor-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl max-w-lg w-full shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-white font-serif">Modify Hero Landing Text</h3>
+                <button onclick="closeHeroEditor()" class="text-slate-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Headline Text</label>
+                    <textarea id="edit-hero-title" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Subtitle Paragraph</label>
+                    <textarea id="edit-hero-subtitle" rows="4" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none"></textarea>
+                </div>
+                <button onclick="saveHeroEditor()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-xs uppercase tracking-wider">
+                    Save Updates
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Founder Editor -->
+    <div id="founder-editor-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl max-w-xl w-full shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-white font-serif">Modify Founder Bio & Degrees</h3>
+                <button onclick="closeFounderEditor()" class="text-slate-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Founder Message / Quote</label>
+                    <textarea id="edit-founder-quote" rows="4" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Academic Portfolio Credentials (one per line)</label>
+                    <textarea id="edit-founder-credentials" rows="6" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm font-mono text-slate-200 focus:border-amber-500 focus:outline-none"></textarea>
+                </div>
+                <button onclick="saveFounderEditor()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-xs uppercase tracking-wider">
+                    Save Founder Details
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Contact Editor -->
+    <div id="contact-editor-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl max-w-lg w-full shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-white font-serif">Modify Contact Particulars</h3>
+                <button onclick="closeContactEditor()" class="text-slate-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Phone Number 1</label>
+                    <input type="text" id="edit-phone1" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Phone Number 2</label>
+                    <input type="text" id="edit-phone2" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Admissions Email Address</label>
+                    <input type="email" id="edit-email" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">WhatsApp Chatbot Number (Zim Format e.g. +263789889098)</label>
+                    <input type="text" id="edit-whatsapp" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">HQ Campus Physical Address</label>
+                    <textarea id="edit-address" rows="2" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none"></textarea>
+                </div>
+                <button onclick="saveContactEditor()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-xs uppercase tracking-wider">
+                    Save Contact Information
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add/Edit Course -->
+    <div id="course-editor-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl max-w-lg w-full shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="course-modal-title" class="text-lg font-bold text-white font-serif">Add New Course</h3>
+                <button onclick="closeCourseModal()" class="text-slate-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Course Title</label>
+                    <input type="text" id="course-title-input" placeholder="e.g. Cambridge A-Level Chemistry" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Department Stream</label>
+                    <select id="course-dept-select" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Expected Duration</label>
+                        <input type="text" id="course-duration-input" placeholder="e.g. 1 Year" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Lead Instructor / Expert</label>
+                        <input type="text" id="course-tutor-input" placeholder="e.g. Mr D. T. Hungwe" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Detailed Course Description</label>
+                    <textarea id="course-desc-input" rows="4" placeholder="Briefly write what is covered under this specific course..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none"></textarea>
+                </div>
+                <button onclick="saveCourse()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-xs uppercase tracking-wider">
+                    Confirm & Save Course
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add Faculty Member -->
+    <div id="staff-editor-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl max-w-lg w-full shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-white font-serif">Add Faculty Member</h3>
+                <button onclick="closeStaffModal()" class="text-slate-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Faculty Member Name</label>
+                    <input type="text" id="staff-name-input" placeholder="e.g. Dr. Sarah Sibanda" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Role / Designation</label>
+                    <input type="text" id="staff-role-input" placeholder="e.g. Senior Lecturer, Medical Studies" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Qualifications & Bio</label>
+                    <textarea id="staff-bio-input" rows="3" placeholder="e.g. Ph.D. in Cellular Biology, UZ. 10+ Years curriculum design experience." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none"></textarea>
+                </div>
+                <button onclick="saveStaff()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-xs uppercase tracking-wider">
+                    Add Member
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Script Module to control UI updates and edit triggers live -->
+    <script>
+        // Core State Engine holding static defaults representing all user requested departments and coordinates
+        const DEFAULTS = {
+            hero: {
+                title: "Shaping Minds & <span class='text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-600'>Empowering Futures</span>",
+                subtitle: "Welcome to Enlightened Virtual School. We deliver highly interactive and tailored global education across diverse streams including Engineering, Law, Commercials, Medical and Science & Technology."
+            },
+            contact: {
+                phone1: "0787281072",
+                phone2: "0782228772",
+                email: "enlightenedvirtualschool@gmail.com",
+                whatsapp: "+263789889098",
+                address: "46 Kwame Nkrumah Avenue, Harare, Second Floor"
+            },
+            founder: {
+                quote: "Enlightened Virtual School was built to break geographic hurdles. Our objective is to instill highly advanced analytical capabilities, robust leadership structures, and technical competence within students using premier digital learning models.",
+                credentials: [
+                    "B.ENG Chemical and Processing Engineering (MSU)",
+                    "Business Intelligence and Data Analysis (CFI)",
+                    "Financial Modelling and Valuation Analysis (FMVA-CFI)",
+                    "Candidate MPhil Chemical Engineering",
+                    "Candidate MSc Financial Engineering"
+                ]
+            },
+            departments: [
+                { id: "academics", name: "Academics", desc: "Rigorous foundations in international high school standards, pre-university preparation and research-led critical inquiry." },
+                { id: "medical", name: "Medical Studies", desc: "Introductory pathways into human physiology, cellular bio-sciences, and preparation courses for advanced degrees in healthcare." },
+                { id: "engineering", name: "Engineering Studies", desc: "Fundamental processing methods, thermodynamics, technical drawings, and simulation models mirroring actual industrial standards." },
+                { id: "law", name: "Law Studies", desc: "In-depth explorations of jurisprudence, constitutional design, public law theories, international covenants, and logical rhetoric." },
+                { id: "scitech", name: "Science and Technology Study", desc: "Covering software systems, algorithms, machine learning paradigms, and data analysis pipelines for corporate and research landscapes." },
+                { id: "commercial", name: "Commercial Studies", desc: "Equipping students with modern financial modeling standards, valuations, accounting paradigms, and corporate microeconomic theories." },
+                { id: "faith", name: "Faith Studies", desc: "Philosophical exploration of world theology systems, historical comparative religions, and practical leadership in faith institutions." },
+                { id: "social", name: "Social Studies", desc: "Understanding world patterns through societal structures, developmental economic histories, sociology, and modern global challenges." }
+            ],
+            courses: [
+                { id: "c1", deptId: "academics", title: "Cambridge Advanced Level Math", duration: "1 Year", tutor: "Mr. Darryl Hungwe", desc: "Comprehensive syllabus covering pure mathematics, mechanics, and computational statistics for university-level scientific mastery." },
+                { id: "c2", deptId: "academics", title: "Advanced Rhetoric & English Composition", duration: "6 Months", tutor: "Dr. Rachel Sibanda", desc: "Focuses on analytical composition, argument structures, and critical analysis of modern literature forms." },
+                { id: "c3", deptId: "medical", title: "Human Anatomy & Physiology Foundations", duration: "1 Year", tutor: "Dr. Ronald Chigova", desc: "In-depth training on cellular structures, cardiac cycles, endocrine loops, and foundational medical systems." },
+                { id: "c4", deptId: "engineering", title: "Chemical Processing & Simulation Modalities", duration: "1.5 Years", tutor: "Mr. Darryl T. Hungwe", desc: "Practical chemical engineering theory covering material balances, mass transfer matrices, and simulation modeling." },
+                { id: "c5", deptId: "law", title: "Jurisprudence & Constitutional Architecture", duration: "1 Year", tutor: "Adv. Tinashe Gumbo", desc: "Theoretical look into legal frameworks, analytical case drafting, legal reasoning patterns, and national constitutions." },
+                { id: "c6", deptId: "scitech", title: "Business Intelligence & Python Data Analysis", duration: "6 Months", tutor: "Eng. Darryl T. Hungwe", desc: "Hands-on engineering using standard corporate libraries, database structures, business data modeling, and reporting systems." },
+                { id: "c7", deptId: "commercial", title: "Financial Modelling & Valuation Masterclass", duration: "6 Months", tutor: "Mr. Darryl T. Hungwe (FMVA-CFI)", desc: "Build professional income statement projections, DCF valuation frameworks, and corporate leveraged buy-out matrices." },
+                { id: "c8", deptId: "faith", title: "Comparative World Religions & Hermeneutics", duration: "6 Months", tutor: "Pastor J. Moyo", desc: "Scientific and theoretical parsing of major historical religious tenets, sacred writings, and modern leadership guidelines." },
+                { id: "c9", deptId: "social", title: "Global Geopolitics & Developmental Economics", duration: "1 Year", tutor: "Mrs. Evelyn Ndlovu", desc: "Explores structural socio-economic histories of developing nations, trade block impacts, and sociological patterns." }
+            ],
+            staff: [
+                { id: "s1", name: "Mr. Darryl Tinotenda Hungwe", role: "Founder & Lead Academic Director", bio: "B.Eng Chemical & Processing Eng MSU, Business Intelligence & Data Analysis CFI, Candidate MPhil & MSc." },
+                { id: "s2", name: "Dr. Ronald Chigova", role: "Dean of Medical Studies & Anatomy", bio: "Ph.D. in Cellular Physiology. Former Senior researcher at regional healthcare agencies." },
+                { id: "s3", name: "Advocate Tinashe Gumbo", role: "Head of Law Studies", bio: "LL.B (Hons), LL.M. Specialized legal counselor in constitutional and commercial arbitrations." },
+                { id: "s4", name: "Mrs. Evelyn Ndlovu", role: "Senior Commercial & Social Studies Mentor", bio: "MSc in International Trade and Finance. Expert in regional macroeconomic modeling." }
+            ]
+        };
+
+        let state = JSON.parse(JSON.stringify(DEFAULTS));
+        let activeDeptId = "academics";
+        let isEditMode = false;
+        let editingCourseId = null;
+
+        // Initialize App State
+        window.onload = function() {
+            loadState();
+            renderAll();
+            showToast("Welcome to Enlightened Virtual School Portal!", "info");
+        }
+
+        // Save state to localStorage
+        function saveToStorage() {
+            localStorage.setItem("evs_website_state_2026", JSON.stringify(state));
+        }
+
+        // Load state from localStorage if exists
+        function loadState() {
+            const saved = localStorage.getItem("evs_website_state_2026");
+            if (saved) {
+                try {
+                    state = JSON.parse(saved);
+                } catch (e) {
+                    console.error("Error parsing local storage, using defaults.", e);
+                    state = JSON.parse(JSON.stringify(DEFAULTS));
+                }
+            }
+        }
+
+        // Reset to default configuration
+        function resetToDefaultData() {
+            if (confirm("Are you sure you want to reset all site modifications and reload default values?")) {
+                state = JSON.parse(JSON.stringify(DEFAULTS));
+                saveToStorage();
+                renderAll();
+                showToast("All fields reverted to system defaults successfully.", "success");
+            }
+        }
+
+        // Custom Custom Alert (Toast system)
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            toast.className = `flex items-center gap-3 px-5 py-4 rounded-2xl shadow-2xl transition duration-300 transform translate-y-2 opacity-0 animate-bounce text-sm font-bold border ${
+                type === 'success' ? 'bg-emerald-950 text-emerald-400 border-emerald-500/20' : 
+                type === 'info' ? 'bg-slate-900 text-amber-400 border-amber-500/20' : 
+                'bg-red-950 text-red-400 border-red-500/20'
+            }`;
+            
+            toast.innerHTML = `
+                <span>${type === 'success' ? '✓' : type === 'info' ? '⚡' : '⚠'}</span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.remove("translate-y-2", "opacity-0");
+            }, 50);
+
+            // Clear after delay
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-2");
+                setTimeout(() => toast.remove(), 300);
+            }, 4500);
+        }
+
+        // Toggle Admin Mode
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const btn = document.getElementById("edit-mode-btn");
+            const btnText = document.getElementById("edit-btn-text");
+            
+            if (isEditMode) {
+                btn.className = "bg-amber-500 text-slate-950 hover:bg-amber-400 transition px-3 py-1 rounded-full text-xs flex items-center gap-1 font-bold shadow-md animate-pulse";
+                btnText.textContent = "Edit Mode: ON";
+                showToast("Edit mode enabled! You can now click on custom edit buttons across the sections.", "info");
+            } else {
+                btn.className = "bg-slate-950 text-amber-400 hover:text-white hover:bg-slate-800 transition px-3 py-1 rounded-full text-xs flex items-center gap-1 font-bold border border-amber-400 shadow-sm";
+                btnText.textContent = "Enable Edit Mode";
+                showToast("Edit mode disabled. Your changes are live & saved locally.", "success");
+            }
+
+            renderAll();
+        }
+
+        // Master Render Function
+        function renderAll() {
+            renderHeaderAndContact();
+            renderHero();
+            renderDepartmentsTabs();
+            renderActiveDepartmentCourses();
+            renderFounder();
+            renderStaff();
+            renderAdminIndicators();
+            populateFormDropdowns();
+        }
+
+        // Render contact and dynamic links
+        function renderHeaderAndContact() {
+            // WhatsApp Link Construction
+            const rawWhatsapp = state.contact.whatsapp.replace(/\+/g, '').replace(/\s+/g, '');
+            const encodedText = encodeURIComponent("Hello Enlightened Virtual School, I would like to make an inquiry.");
+            const whatsappUrl = `https://wa.me/${rawWhatsapp}?text=${encodedText}`;
+
+            // Update buttons dynamically
+            document.getElementById("nav-whatsapp-btn").href = whatsappUrl;
+            document.getElementById("mob-whatsapp-btn").href = whatsappUrl;
+            document.getElementById("hero-whatsapp-btn").href = whatsappUrl;
+            document.getElementById("card-whatsapp-btn").href = whatsappUrl;
+
+            // Render details
+            document.getElementById("phone-display").innerHTML = `
+                <span>${state.contact.phone1}</span>
+                <span>${state.contact.phone2}</span>
+            `;
+            const emailDisp = document.getElementById("email-display");
+            emailDisp.href = `mailto:${state.contact.email}`;
+            emailDisp.textContent = state.contact.email;
+            document.getElementById("address-display").textContent = state.contact.address;
+        }
+
+        // Render Hero Copy
+        function renderHero() {
+            document.getElementById("hero-title").innerHTML = state.hero.title;
+            document.getElementById("hero-subtitle").textContent = state.hero.subtitle;
+        }
+
+        // Render Department Tabs list
+        function renderDepartmentsTabs() {
+            const container = document.getElementById("departments-tab-container");
+            container.innerHTML = "";
+
+            state.departments.forEach(dept => {
+                const isActive = dept.id === activeDeptId;
+                const button = document.createElement("button");
+                button.className = `shrink-0 px-5 py-2.5 rounded-2xl text-xs font-bold uppercase tracking-wider transition ${
+                    isActive 
+                    ? "bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/10" 
+                    : "bg-slate-900 text-slate-400 hover:text-white border border-slate-800"
+                }`;
+                button.textContent = dept.name;
+                button.onclick = () => {
+                    activeDeptId = dept.id;
+                    renderDepartmentsTabs();
+                    renderActiveDepartmentCourses();
+                };
+                container.appendChild(button);
+            });
+        }
+
+        // Render Courses list under active department
+        function renderActiveDepartmentCourses() {
+            const activeDept = state.departments.find(d => d.id === activeDeptId);
+            document.getElementById("active-dept-title").textContent = activeDept.name;
+            document.getElementById("active-dept-desc").textContent = activeDept.desc;
+
+            const deptCourses = state.courses.filter(c => c.deptId === activeDeptId);
+            document.getElementById("active-dept-count-badge").textContent = `${deptCourses.length} Course${deptCourses.length === 1 ? '' : 's'} Listed`;
+
+            const grid = document.getElementById("courses-grid");
+            grid.innerHTML = "";
+
+            if (deptCourses.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-slate-900 border border-slate-800 border-dashed p-12 text-center rounded-3xl">
+                        <span class="text-3xl block mb-2">📚</span>
+                        <h4 class="text-white font-bold mb-1">No Courses Currently Listed</h4>
+                        <p class="text-slate-400 text-xs mb-4">You can easily add new programs to this department tab under Edit Mode.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            deptCourses.forEach(course => {
+                const card = document.createElement("div");
+                card.className = "bg-slate-900 border border-slate-800 p-6 rounded-3xl hover:border-amber-500/30 transition flex flex-col justify-between relative group";
+                
+                let adminBadges = "";
+                if (isEditMode) {
+                    adminBadges = `
+                        <div class="absolute top-4 right-4 flex items-center gap-1.5 z-20">
+                            <button onclick="openEditCourse('${course.id}')" class="bg-blue-600 hover:bg-blue-500 text-white p-2 rounded-xl text-xs shadow" title="Edit Course details">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" /></svg>
+                            </button>
+                            <button onclick="deleteCourse('${course.id}')" class="bg-red-600 hover:bg-red-500 text-white p-2 rounded-xl text-xs shadow" title="Remove course">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                            </button>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    ${adminBadges}
+                    <div>
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="bg-amber-500/15 text-amber-500 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-full">${course.duration}</span>
+                        </div>
+                        <h4 class="text-white font-serif font-extrabold text-lg mb-2 leading-tight">${course.title}</h4>
+                        <p class="text-slate-400 text-xs leading-relaxed mb-6">${course.desc}</p>
+                    </div>
+                    <div class="border-t border-slate-800/60 pt-4 flex items-center justify-between mt-auto">
+                        <div>
+                            <span class="block text-[9px] text-slate-500 uppercase font-bold tracking-widest">Lead Expert</span>
+                            <span class="text-xs text-slate-300 font-medium">${course.tutor}</span>
+                        </div>
+                        <a href="#contact" class="bg-slate-950 text-amber-500 group-hover:bg-amber-500 group-hover:text-slate-950 text-xs font-bold px-3 py-1.5 rounded-xl transition duration-300">Apply</a>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Render Founder Details
+        function renderFounder() {
+            document.getElementById("founder-quote-text").innerHTML = `"${state.founder.quote}"`;
+            
+            const credsList = document.getElementById("founder-credentials-list");
+            credsList.innerHTML = "";
+            state.founder.credentials.forEach(cred => {
+                const item = document.createElement("div");
+                item.className = "flex items-start gap-3 text-sm text-slate-300";
+                item.innerHTML = `
+                    <span class="text-amber-500 shrink-0 mt-1">✦</span>
+                    <span>${cred}</span>
+                `;
+                credsList.appendChild(item);
+            });
+        }
+
+        // Render Staff grid
+        function renderStaff() {
+            const grid = document.getElementById("staff-grid");
+            grid.innerHTML = "";
+
+            state.staff.forEach(member => {
+                const card = document.createElement("div");
+                card.className = "bg-gradient-to-br from-slate-900 to-slate-900 border border-slate-800 p-6 rounded-3xl flex flex-col justify-between relative text-center group";
+
+                let adminBadges = "";
+                if (isEditMode) {
+                    adminBadges = `
+                        <button onclick="deleteStaff('${member.id}')" class="absolute top-4 right-4 bg-red-600 hover:bg-red-500 text-white p-2 rounded-xl text-xs shadow z-20" title="Remove Faculty Member">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                    `;
+                }
+
+                card.innerHTML = `
+                    ${adminBadges}
+                    <div>
+                        <div class="w-20 h-20 bg-slate-800 rounded-full mx-auto mb-4 flex items-center justify-center border-2 border-slate-700 relative overflow-hidden">
+                            <span class="text-3xl select-none pointer-events-none">🎓</span>
+                        </div>
+                        <h4 class="text-white font-serif font-bold text-md leading-tight">${member.name}</h4>
+                        <span class="text-[10px] text-amber-500 font-extrabold uppercase tracking-wider block mt-1 mb-3">${member.role}</span>
+                        <p class="text-slate-400 text-xs leading-relaxed line-clamp-3">${member.bio}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Apply visual edit markers if edit mode is toggled
+        function renderAdminIndicators() {
+            const containerHero = document.getElementById("hero-editable-container");
+            const triggerFounder = document.getElementById("founder-edit-trigger");
+            const triggerContact = document.getElementById("contact-edit-trigger");
+            
+            // Toggle container classes based on state
+            if (isEditMode) {
+                containerHero.classList.add("edit-border");
+                document.getElementById("hero-edit-controls").classList.remove("hidden");
+                document.getElementById("hero-edit-controls").classList.add("flex");
+                
+                triggerFounder.classList.remove("hidden");
+                triggerContact.classList.remove("hidden");
+
+                document.getElementById("course-admin-controls").classList.remove("hidden");
+                document.getElementById("staff-admin-controls").classList.remove("hidden");
+            } else {
+                containerHero.classList.remove("edit-border");
+                document.getElementById("hero-edit-controls").classList.remove("flex");
+                document.getElementById("hero-edit-controls").classList.add("hidden");
+                
+                triggerFounder.classList.add("hidden");
+                triggerContact.classList.add("hidden");
+
+                document.getElementById("course-admin-controls").classList.add("hidden");
+                document.getElementById("staff-admin-controls").classList.add("hidden");
+            }
+        }
+
+        // Populate Form Select Boxes
+        function populateFormDropdowns() {
+            const formSelect = document.getElementById("form-dept");
+            formSelect.innerHTML = "";
+            state.departments.forEach(dept => {
+                const opt = document.createElement("option");
+                opt.value = dept.id;
+                opt.textContent = dept.name;
+                formSelect.appendChild(opt);
+            });
+        }
+
+        // Hero Editing Functions
+        function openHeroEditor() {
+            document.getElementById("edit-hero-title").value = state.hero.title;
+            document.getElementById("edit-hero-subtitle").value = state.hero.subtitle;
+            document.getElementById("hero-editor-modal").classList.remove("hidden");
+        }
+
+        function closeHeroEditor() {
+            document.getElementById("hero-editor-modal").classList.add("hidden");
+        }
+
+        function saveHeroEditor() {
+            state.hero.title = document.getElementById("edit-hero-title").value;
+            state.hero.subtitle = document.getElementById("edit-hero-subtitle").value;
+            saveToStorage();
+            closeHeroEditor();
+            renderAll();
+            showToast("Hero section updated successfully!", "success");
+        }
+
+        // Founder Editing Functions
+        function openFounderEditor() {
+            document.getElementById("edit-founder-quote").value = state.founder.quote;
+            document.getElementById("edit-founder-credentials").value = state.founder.credentials.join("\n");
+            document.getElementById("founder-editor-modal").classList.remove("hidden");
+        }
+
+        function closeFounderEditor() {
+            document.getElementById("founder-editor-modal").classList.add("hidden");
+        }
+
+        function saveFounderEditor() {
+            state.founder.quote = document.getElementById("edit-founder-quote").value;
+            state.founder.credentials = document.getElementById("edit-founder-credentials").value.split("\n").filter(Boolean);
+            saveToStorage();
+            closeFounderEditor();
+            renderAll();
+            showToast("Founder details updated successfully!", "success");
+        }
+
+        // Contact Editing Functions
+        function openContactEditor() {
+            document.getElementById("edit-phone1").value = state.contact.phone1;
+            document.getElementById("edit-phone2").value = state.contact.phone2;
+            document.getElementById("edit-email").value = state.contact.email;
+            document.getElementById("edit-whatsapp").value = state.contact.whatsapp;
+            document.getElementById("edit-address").value = state.contact.address;
+            document.getElementById("contact-editor-modal").classList.remove("hidden");
+        }
+
+        function closeContactEditor() {
+            document.getElementById("contact-editor-modal").classList.add("hidden");
+        }
+
+        function saveContactEditor() {
+            state.contact.phone1 = document.getElementById("edit-phone1").value;
+            state.contact.phone2 = document.getElementById("edit-phone2").value;
+            state.contact.email = document.getElementById("edit-email").value;
+            state.contact.whatsapp = document.getElementById("edit-whatsapp").value;
+            state.contact.address = document.getElementById("edit-address").value;
+            saveToStorage();
+            closeContactEditor();
+            renderAll();
+            showToast("Contact credentials updated successfully!", "success");
+        }
+
+        // Course Editing Functions
+        function openAddCourseModal() {
+            editingCourseId = null;
+            document.getElementById("course-modal-title").textContent = "Add New Course";
+            document.getElementById("course-title-input").value = "";
+            document.getElementById("course-duration-input").value = "";
+            document.getElementById("course-tutor-input").value = "";
+            document.getElementById("course-desc-input").value = "";
+
+            const select = document.getElementById("course-dept-select");
+            select.innerHTML = "";
+            state.departments.forEach(dept => {
+                const opt = document.createElement("option");
+                opt.value = dept.id;
+                opt.textContent = dept.name;
+                select.appendChild(opt);
+            });
+            // Auto-select active department tab
+            select.value = activeDeptId;
+
+            document.getElementById("course-editor-modal").classList.remove("hidden");
+        }
+
+        function openEditCourse(courseId) {
+            editingCourseId = courseId;
+            const course = state.courses.find(c => c.id === courseId);
+            if (!course) return;
+
+            document.getElementById("course-modal-title").textContent = "Edit Course Details";
+            document.getElementById("course-title-input").value = course.title;
+            document.getElementById("course-duration-input").value = course.duration;
+            document.getElementById("course-tutor-input").value = course.tutor;
+            document.getElementById("course-desc-input").value = course.desc;
+
+            const select = document.getElementById("course-dept-select");
+            select.innerHTML = "";
+            state.departments.forEach(dept => {
+                const opt = document.createElement("option");
+                opt.value = dept.id;
+                opt.textContent = dept.name;
+                select.appendChild(opt);
+            });
+            select.value = course.deptId;
+
+            document.getElementById("course-editor-modal").classList.remove("hidden");
+        }
+
+        function closeCourseModal() {
+            document.getElementById("course-editor-modal").classList.add("hidden");
+            editingCourseId = null;
+        }
+
+        function saveCourse() {
+            const title = document.getElementById("course-title-input").value.trim();
+            const deptId = document.getElementById("course-dept-select").value;
+            const duration = document.getElementById("course-duration-input").value.trim() || "1 Year";
+            const tutor = document.getElementById("course-tutor-input").value.trim() || "Staff Expert";
+            const desc = document.getElementById("course-desc-input").value.trim();
+
+            if (!title || !desc) {
+                showToast("Please fill in course title and detailed description.", "error");
+                return;
+            }
+
+            if (editingCourseId) {
+                // Update
+                const course = state.courses.find(c => c.id === editingCourseId);
+                if (course) {
+                    course.title = title;
+                    course.deptId = deptId;
+                    course.duration = duration;
+                    course.tutor = tutor;
+                    course.desc = desc;
+                    showToast("Course changes saved successfully!", "success");
+                }
+            } else {
+                // Insert New
+                const newId = "c_custom_" + Date.now();
+                state.courses.push({
+                    id: newId,
+                    deptId,
+                    title,
+                    duration,
+                    tutor,
+                    desc
+                });
+                showToast("New Course registered successfully!", "success");
+            }
+
+            saveToStorage();
+            closeCourseModal();
+            renderAll();
+        }
+
+        function deleteCourse(courseId) {
+            if (confirm("Are you sure you want to remove this course from Enlightened Virtual School catalog?")) {
+                state.courses = state.courses.filter(c => c.id !== courseId);
+                saveToStorage();
+                renderAll();
+                showToast("Course deleted from catalog.", "success");
+            }
+        }
+
+        // Staff Functions
+        function openAddStaffModal() {
+            document.getElementById("staff-name-input").value = "";
+            document.getElementById("staff-role-input").value = "";
+            document.getElementById("staff-bio-input").value = "";
+            document.getElementById("staff-editor-modal").classList.remove("hidden");
+        }
+
+        function closeStaffModal() {
+            document.getElementById("staff-editor-modal").classList.add("hidden");
+        }
+
+        function saveStaff() {
+            const name = document.getElementById("staff-name-input").value.trim();
+            const role = document.getElementById("staff-role-input").value.trim();
+            const bio = document.getElementById("staff-bio-input").value.trim();
+
+            if (!name || !role) {
+                showToast("Please provide staff name and their academic role.", "error");
+                return;
+            }
+
+            const newId = "s_custom_" + Date.now();
+            state.staff.push({ id: newId, name, role, bio: bio || "Faculty Lead" });
+            
+            saveToStorage();
+            closeStaffModal();
+            renderAll();
+            showToast("New Faculty Member listed successfully!", "success");
+        }
+
+        function deleteStaff(staffId) {
+            if (confirm("Are you sure you want to remove this educator from the faculty board?")) {
+                state.staff = state.staff.filter(s => s.id !== staffId);
+                saveToStorage();
+                renderAll();
+                showToast("Educator removed from board.", "success");
+            }
+        }
+
+        // Mobile Menu Toggler
+        function toggleMobileMenu() {
+            const menu = document.getElementById("mobile-menu");
+            const hamburger = document.getElementById("menu-icon-hamburger");
+            const close = document.getElementById("menu-icon-close");
+
+            if (menu.classList.contains("hidden")) {
+                menu.classList.remove("hidden");
+                hamburger.classList.add("hidden");
+                close.classList.remove("hidden");
+            } else {
+                menu.classList.add("hidden");
+                hamburger.classList.remove("hidden");
+                close.classList.add("hidden");
+            }
+        }
+
+        // Interactive Admission Form handling (no alert)
+        function handleFormSubmission(e) {
+            e.preventDefault();
+            const name = document.getElementById("form-name").value;
+            const email = document.getElementById("form-email").value;
+            const phone = document.getElementById("form-phone").value;
+            const dept = document.getElementById("form-dept").value;
+            const msg = document.getElementById("form-msg").value;
+
+            // Generate beautifully structured alert replacement
+            const feedbackContainer = document.createElement("div");
+            feedbackContainer.className = "fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-4";
+            feedbackContainer.innerHTML = `
+                <div class="bg-slate-900 border border-slate-800 p-8 rounded-3xl max-w-lg w-full shadow-2xl text-center">
+                    <span class="text-5xl block mb-4">🚀</span>
+                    <h3 class="text-2xl font-extrabold text-white font-serif mb-2">Application Received!</h3>
+                    <p class="text-sm text-slate-300 mb-6">Thank you, <strong class="text-amber-400">${name}</strong>. Your pre-registration credentials have been cached. Our registrar department will reach out to you directly.</p>
+                    
+                    <div class="bg-slate-950 p-4 rounded-2xl text-left border border-slate-800 text-xs text-slate-400 space-y-2 mb-6">
+                        <div><strong>Requested Stream:</strong> ${dept.toUpperCase()}</div>
+                        <div><strong>Contact Phone:</strong> ${phone}</div>
+                        <div><strong>Contact Email:</strong> ${email}</div>
+                    </div>
+
+                    <button onclick="this.parentElement.parentElement.remove()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-6 py-3 rounded-xl text-xs uppercase tracking-wider">
+                        Dismiss Window
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(feedbackContainer);
+            document.getElementById("admission-form").reset();
+        }
+    </script>
+</body>
+</html>
